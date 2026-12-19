@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<title>Espace client</title>
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--o:#f15a29;--oD:#b23c10;--oT:#fdeee8;--oL:#f7b59c;--ink:#1d2231;--mut:#6b6f7d;--bg:#faf8fa;--surf:#fff;--line:#ece8ec;--soft:#f3f0f3;--blue:#2f4f9e;--blueT:#e9eef9;--wine:#8a173e;--wineT:#f8e7ed;--r:18px}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Avenir Next","Avenir","Nunito Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px;padding-inline:max(18px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-right))}
+header{background:#fff;border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:58px;gap:12px}
+.top img{height:23px;display:block}
+.tag{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--oD);background:var(--oT);padding:5px 11px;border-radius:99px}
+main{padding:26px 0 24px}
+h1{font-size:clamp(27px,7.5vw,36px);line-height:1.1;letter-spacing:-.03em;margin:2px 0 8px}
+h2{font-size:20px;margin:34px 0 12px;letter-spacing:-.015em}
+h3{font-size:13px;margin:22px 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em}
+p{margin:0}
+.hi{color:var(--mut);font-weight:700}
+.meta{color:var(--mut);font-size:14px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 1px 2px rgb(29 34 49/.05)}
+.big{background:var(--o);color:#fff;border:0;box-shadow:0 12px 32px rgb(241 90 41/.28);margin-top:22px;padding:22px}
+.big .l{font-weight:700;font-size:14.5px;color:rgb(255 255 255/.92)}
+.big .n{font-size:clamp(56px,17vw,72px);font-weight:800;line-height:1;letter-spacing:-.04em;margin:8px 0 6px}
+.big .s{font-size:14.5px;color:rgb(255 255 255/.92)}
+.rows{display:grid;gap:18px;margin-top:4px}
+.row .h{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.row .h b{font-size:16px}
+.row .h span{font-size:14px;font-weight:700;white-space:nowrap}
+.row .h span.plus{color:var(--wine)}
+.track{display:flex;gap:2px;height:10px;border-radius:99px;background:var(--oT);overflow:hidden;margin:8px 0 5px}
+.track i{display:block;height:100%}
+.track .d{background:var(--o)}
+.track .p{background:var(--oL)}
+.row small{font-size:13px;color:var(--mut)}
+.keys{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;margin:0 0 14px;padding:0;font-size:13px;color:var(--mut);font-weight:600}
+.keys li{display:flex;align-items:center;gap:7px}
+.keys i{width:10px;height:10px;border-radius:3px}
+.val{background:var(--oT);border:1px solid #f9d6c8;margin-top:16px}
+.val b{display:block;margin-bottom:6px}
+.val ul{margin:0;padding-left:18px;font-size:14.5px}
+.val p{font-size:14px;color:var(--mut);margin-top:8px}
+.it{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.it:last-child{border-bottom:0}
+.d{flex:none;width:46px;text-align:center;border-radius:12px;background:var(--soft);padding:6px 0 5px;line-height:1.1}
+.d b{display:block;font-size:19px}
+.d span{font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.c{flex:1}
+.c .t{font-weight:700;line-height:1.3}
+.c .m{font-size:13px;color:var(--mut);margin-top:2px}
+.c .cap{font-size:14px;color:#3d4252;margin-top:6px;line-height:1.45}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;white-space:nowrap;margin-top:6px}
+.st-publié{background:var(--oT);color:var(--oD)}
+.st-programmé{background:var(--blueT);color:var(--blue)}
+.st-à-valider{background:var(--wineT);color:var(--wine)}
+.st-en-cours{background:var(--soft);color:#4b5060}
+.list{padding:4px 18px}
+.inv{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.inv:last-child{border-bottom:0}
+.inv>div:first-child{flex:1;min-width:0}
+.inv .r{text-align:end;flex:none}
+.inv b{display:block;white-space:nowrap}
+.inv span.sub{font-size:13px;color:var(--mut)}
+.ip{background:var(--oT);color:var(--oD)}
+.iw{background:var(--blueT);color:var(--blue)}
+.il{background:var(--wineT);color:var(--wine)}
+.due{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.due .l{font-size:14px;color:var(--mut);font-weight:700}
+.due .n{font-size:clamp(26px,7vw,32px);font-weight:800;letter-spacing:-.025em;line-height:1.15;white-space:nowrap}
+.due.ok .n{font-size:20px}
+.contact{text-align:center;margin-top:34px;padding:24px 18px}
+.contact p{font-weight:700;font-size:17px}
+.contact .sub{font-weight:400;font-size:14px;color:var(--mut);margin-top:4px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;border:1px solid #ddd8de;background:#fff;color:var(--ink);font-weight:700;text-decoration:none;flex:1 1 140px}
+.btn.pri{background:var(--o);border-color:transparent;color:#fff;box-shadow:0 4px 14px rgb(241 90 41/.3)}
+.empty{color:var(--mut);font-size:15px}
+footer{text-align:center;padding:10px 18px calc(30px + env(safe-area-inset-bottom));color:var(--mut);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+footer img{height:16px;display:block;margin:0 auto 8px;opacity:.9}
+.err{text-align:center;padding:60px 10px}
+.err h1{font-size:24px}
+.err p{color:var(--mut);margin-top:8px}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><img src="logo.svg" alt="intaj.fr"><span class="tag">Espace client</span></div></header>
+<main class="wrap" id="app"><p class="meta">Chargement…</p></main>
+<footer><img src="logo.svg" alt=""><span id="tagline">From idea to impact</span></footer>
+<script>
+addEventListener('hashchange',()=>location.reload());
+(async()=>{
+const app=document.getElementById('app');
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const JOURS=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(String(s));
+const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fdate=s=>{if(!okDate(s))return '';const d=pd(s);return `${d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()}`};
+const MS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const sdate=(s,y)=>{if(!okDate(s))return '';const d=pd(s);return `${d.getDate()} ${MS[d.getMonth()]}${y?' '+d.getFullYear():''}`};
+const fail=(t,m)=>{app.innerHTML=`<div class="err"><h1>${t}</h1><p>${m}</p></div>`};
+
+function fromB64u(x){x=x.replace(/-/g,'+').replace(/_/g,'/');while(x.length%4)x+='=';const b=atob(x),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+async function unpack(h){
+  const k=h[0],u=fromB64u(h.slice(1));
+  if(k==='j')return JSON.parse(new TextDecoder().decode(u));
+  if(k==='z'){const st=new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(st).text())}
+  throw new Error('format');
+}
+
+const h=location.hash.slice(1);
+if(!h)return fail('Lien incomplet','Ce lien ne contient pas votre espace. Demandez un nouveau lien à votre agence.');
+let D;
+try{D=await unpack(h)}catch(e){return fail('Lien illisible',typeof DecompressionStream!=='function'?'Votre navigateur est trop ancien pour ouvrir ce lien : mettez-le à jour, ou demandez votre suivi en PDF à votre agence.':'Ce lien semble coupé ou abîmé. Demandez un nouveau lien à votre agence.')}
+if(!D||typeof D!=='object'||!D.c)return fail('Lien illisible','Demandez un nouveau lien à votre agence.');
+
+const arr=x=>Array.isArray(x)?x:[];
+const A=D.a||{},C=D.c||{},cur=String(D.cur||'MAD').slice(0,6);
+const money=n=>(Math.round((+n||0)*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+cur;
+const month=/^\d{4}-\d{2}$/.test(D.m)?D.m:ymd(new Date()).slice(0,7);
+const md=pd(month+'-01');
+const t=ymd(new Date());
+
+document.title=`Espace client · ${C.n||''}`;
+if(A.s)document.getElementById('tagline').textContent=A.s;
+
+// prestations du mois
+const U=arr(D.u).map(r=>({t:String(r[0]??''),q:+r[1]||0,done:+r[2]||0,plan:+r[3]||0})).map(r=>({...r,left:r.q-r.done-r.plan}));
+const incl=U.reduce((s,r)=>s+r.q,0),avail=U.reduce((s,r)=>s+Math.max(0,r.left),0),pub=U.reduce((s,r)=>s+r.done,0),planned=U.reduce((s,r)=>s+r.plan,0),extra=U.reduce((s,r)=>s+Math.max(0,-r.left),0);
+const rows=U.map(r=>{const tot=Math.max(r.q,r.done+r.plan,1);
+  return `<div class="row"><div class="h"><b>${esc(r.t)}</b>${r.left<0?`<span class="plus">+${-r.left} en plus du forfait</span>`:`<span>${r.left} disponible${r.left>1?'s':''} sur ${r.q}</span>`}</div>
+  <div class="track" role="img" aria-label="${esc(r.t)} : ${r.done} publié(s), ${r.plan} prévu(s) sur ${r.q}"><i class="d" style="width:${r.done/tot*100}%"></i><i class="p" style="width:${r.plan/tot*100}%"></i></div>
+  <small>${r.done} publié${r.done>1?'s':''} · ${r.plan} prévu${r.plan>1?'s':''}</small></div>`}).join('');
+
+// planning
+const P=arr(D.p).filter(p=>okDate(p[0])).map(p=>({d:p[0],type:String(p[1]??''),title:String(p[2]??''),st:String(p[3]??''),cap:String(p[4]??''),pf:String(p[5]??'')})).sort((a,b)=>a.d.localeCompare(b.d));
+const STL={'publié':'✓ Publié','programmé':'Programmé','à valider':'À valider','en cours':'En préparation'};
+const toVal=P.filter(p=>p.st==='à valider');
+const byM={};P.forEach(p=>(byM[p.d.slice(0,7)]??=[]).push(p));
+const planning=Object.keys(byM).length?Object.entries(byM).map(([m,ps])=>{const d=pd(m+'-01');return `<h3>${MOIS[d.getMonth()]} ${d.getFullYear()}</h3><div class="card list">${ps.map(p=>{const dd=pd(p.d);return `<div class="it"><div class="d"><b>${dd.getDate()}</b><span>${JOURS[dd.getDay()]}</span></div><div class="c"><p class="t">${esc(p.title||p.type)}</p><p class="m">${esc(p.type)}${p.pf?' · '+esc(p.pf):''}</p>${p.cap?`<p class="cap">${esc(p.cap)}${p.cap.length>=200?'…':''}</p>`:''}<span class="pill st-${esc(p.st).replace(/ /g,'-')}">${esc(STL[p.st]||p.st)}</span></div></div>`}).join('')}</div>`}).join(''):'<p class="empty">Le planning sera bientôt disponible.</p>';
+
+// factures
+const I=arr(D.i).map(i=>({n:String(i[0]??''),d:String(i[1]??''),due:String(i[2]??''),v:+i[3]||0,paid:i[4]==='p'})).map(i=>({...i,late:!i.paid&&okDate(i.due)&&i.due<t}));
+const open=I.filter(i=>!i.paid),rest=open.reduce((s,i)=>s+i.v,0);
+const invoices=I.length?`<div class="card"><div class="due ${rest?'':'ok'}"><div><p class="l">Reste à payer</p><p class="n">${rest?money(rest):'Tout est réglé, merci !'}</p></div></div>
+  ${I.map(i=>`<div class="inv"><div><b>${esc(i.n)}</b><span class="sub">${sdate(i.d,1)}${!i.paid&&okDate(i.due)?' · échéance '+sdate(i.due):''}</span></div><div class="r"><b>${money(i.v)}</b><span class="pill ${i.paid?'ip':i.late?'il':'iw'}">${i.paid?'✓ Payée':i.late?'Échéance dépassée':'À régler'}</span></div></div>`).join('')}</div>`:'<p class="empty">Aucune facture pour le moment.</p>';
+
+// contact
+const ph=String(A.t||'').replace(/\D/g,'').replace(/^00/,'').replace(/^0(?=\d{9}$)/,'212');
+const em=/^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(A.e||'')?A.e:'';
+const site=String(A.w||'').replace(/^https?:\/\//i,'').replace(/\/$/,'');
+const siteOk=/^[a-z0-9.-]+\.[a-z]{2,}(\/[\w\-./]*)?$/i.test(site);
+const btns=[ph.length>=8?`<a class="btn pri" href="https://wa.me/${ph}" target="_blank" rel="noopener">WhatsApp</a>`:'',em?`<a class="btn" href="mailto:${esc(em)}">E-mail</a>`:'',siteOk?`<a class="btn" href="https://${esc(site)}" target="_blank" rel="noopener">${esc(site)}</a>`:''].join('');
+
+app.innerHTML=`<p class="hi">Bonjour ${esc(C.k||C.n)},</p>
+<h1>Votre suivi ${esc(A.n||'')}</h1>
+<p class="meta">${esc(C.n)}${C.p?' · '+esc(C.p):''} · mis à jour le ${fdate(D.g)||'—'}</p>
+${U.length?`<div class="card big"><p class="l">Prestations encore disponibles en ${MOIS[md.getMonth()]}</p><p class="n">${avail}</p><p class="s">sur ${incl} incluse${incl>1?'s':''} dans votre forfait · ${pub} publiée${pub>1?'s':''}, ${planned} prévue${planned>1?'s':''}${extra?` · ${extra} en plus`:''}</p></div>
+<h2>Détail des prestations</h2><div class="card"><ul class="keys"><li><i style="background:var(--o)"></i>Publié</li><li><i style="background:var(--oL)"></i>Prévu</li><li><i style="background:var(--oT);box-shadow:inset 0 0 0 1px #f2c9b8"></i>Disponible</li></ul><div class="rows">${rows}</div></div>`:''}
+${toVal.length?`<div class="card val"><b>${toVal.length} contenu${toVal.length>1?'s':''} à valider</b><ul>${toVal.map(p=>`<li>${fdate(p.d)} · ${esc(p.type)} · ${esc(p.title)}</li>`).join('')}</ul><p>Répondez-nous pour valider ou demander une modification.</p></div>`:''}
+<h2>Planning</h2>${planning}
+<h2>Factures</h2>${invoices}
+<div class="card contact"><p>Une question sur votre suivi ?</p><p class="sub">${esc(A.o||A.n||'')}${A.t?' · '+esc(A.t):''}</p>${btns?`<div class="btns">${btns}</div>`:''}</div>`;
+})();
+</script>
+</body>
+</html>
