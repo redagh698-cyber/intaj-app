@@ -259,6 +259,31 @@ h2.sec{margin:30px 0 12px}
 .ilist .x{grid-column:1/-1;margin-top:8px}
 .ilist .x button{min-height:36px;padding:0 14px;border-radius:99px;font-size:13.5px;color:var(--acc);border-color:color-mix(in srgb,var(--acc) 35%,transparent)}
 .ilist .x button:hover{background:var(--tint)}
+/* fichiers */
+label.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:var(--rs);font-weight:650;font-size:16px;cursor:pointer;white-space:nowrap;margin:0}
+label.btn.pri{background:var(--brand);color:var(--onBrand);box-shadow:0 2px 8px color-mix(in srgb,var(--brand) 30%,transparent)}
+label.btn.pri:hover{background:color-mix(in srgb,var(--brand) 88%,#000)}
+.fgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
+.fcard{all:unset;box-sizing:border-box;display:flex;flex-direction:column;background:var(--surf);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;cursor:pointer;min-width:0}
+.fcard:hover{border-color:var(--line2)}
+.fcard:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.fcard .th{position:relative;aspect-ratio:4/3;background:var(--tint);display:grid;place-items:center;overflow:hidden}
+.fcard .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fcard .th:not(.has) img{display:none}
+.fcard .th.has .ext{display:none}
+.ext{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--acc);background:#fff;border:1.5px solid color-mix(in srgb,var(--acc) 35%,transparent);padding:6px 10px;border-radius:8px}
+.fcard .fn{padding:10px 12px 0;font-weight:650;font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcard .fm{padding:2px 12px 12px;font-size:12.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fprev{min-height:140px;display:grid;place-items:center;background:var(--tint);border-radius:14px;overflow:hidden;gap:8px;padding:16px}
+.fprev .ext{font-size:18px;padding:10px 16px}
+.fprev.media{padding:0;background:#f1eef1}
+.fprev img,.fprev video{display:block;max-width:100%;max-height:55vh;object-fit:contain}
+.flist{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;max-height:200px;overflow-y:auto}
+.flist li{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}
+.flist li:last-child{border-bottom:0}
+.flist li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.flist li small{color:var(--mut);white-space:nowrap}
+@media(min-width:761px) and (max-width:1020px){nav .lg{display:none}nav a{padding:8px 11px}}
 /* accès client */
 a.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:var(--rs);border:1px solid var(--line2);background:var(--surf);font-weight:650;text-decoration:none;color:var(--ink);white-space:nowrap}
 a.btn.pri{background:var(--brand);color:var(--onBrand);border-color:transparent;box-shadow:0 2px 8px color-mix(in srgb,var(--brand) 30%,transparent)}
@@ -310,6 +335,7 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
     <a href="#plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg><span>Plan<span class="lg"> éditorial</span></span></a>
     <a href="#clients"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.1 2.6 3.5 5.2"/></svg><span>Clients</span></a>
     <a href="#factures"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 2.5h8.5l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20V4a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M14.5 2.5V7H19M8.5 12h7M8.5 16h5"/></svg><span>Factures</span></a>
+    <a href="#fichiers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg><span>Fichiers</span></a>
     <a href="#reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span>Réglages</span></a>
   </nav>
 </div></header>
@@ -328,7 +354,7 @@ const DEFSET={biz:'Intaj',owner:'',address:'',phone:'',email:'',ice:'',ifn:'',rc
 const OLD={biz:['Mon studio'],brand:['#111111','#f1592a'],accent:['#ffe600','#f1592a'],font:['Hanken Grotesk','Outfit'],tagline:['Agence de marketing digital']};
 const withDefaults=d=>{const o={...DEFSET,...d};for(const k in OLD)if(OLD[k].includes(o[k]))o[k]=DEFSET[k];return o};
 const FONTS=['Avenir Next','Hanken Grotesk','Montserrat','Poppins','DM Sans','Inter','Raleway','Playfair Display','Cormorant Garamond','Lora','Outfit'];
-const S={clients:[],posts:[],invoices:[],settings:{...DEFSET},ready:{clients:false,posts:false,invoices:false}};
+const S={clients:[],posts:[],invoices:[],files:[],settings:{...DEFSET},ready:{clients:false,posts:false,invoices:false}};
 let sample=null,logoData='',logoFor='';
 const assets={upload:f=>new Promise((ok,ko)=>{if(f.size>600000)return ko({code:'unsupported_type',message:'Logo trop lourd (600 Ko maximum).'});const fr=new FileReader();fr.onload=()=>ok({id:fr.result});fr.onerror=ko;fr.readAsDataURL(f)})};
 let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
@@ -366,12 +392,12 @@ function overdue(inv){return inv.status==='envoyée'&&inv.due&&inv.due<today()}
 
 // ---------- stockage local (sur le téléphone) ----------
 const KEY='intaj-v1',AIKEY='intaj-api-key';
-function persist(){try{localStorage.setItem(KEY,JSON.stringify({v:1,clients:S.clients,posts:S.posts,invoices:S.invoices,settings:S.settings}));return true}catch(e){toast('Mémoire du téléphone pleine : fais une sauvegarde puis supprime d’anciens éléments');return false}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({v:1,clients:S.clients,posts:S.posts,invoices:S.invoices,files:S.files,settings:S.settings}));return true}catch(e){toast('Mémoire du téléphone pleine : fais une sauvegarde puis supprime d’anciens éléments');return false}}
 const refresh=()=>{if(!isEditing())route()};
 async function save(n,obj){const i=S[n].findIndex(x=>x.id===obj.id);const o=structuredClone(obj);if(i<0)S[n].push(o);else S[n][i]=o;const ok=persist();queueMicrotask(refresh);return ok}
 async function del(n,id){S[n]=S[n].filter(x=>x.id!==id);persist();queueMicrotask(refresh)}
 async function saveSettings(s){S.settings=withDefaults(s);const ok=persist();applyBrand();refreshAI();queueMicrotask(refresh);return ok}
-function loadAll(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){S.clients=d.clients||[];S.posts=d.posts||[];S.invoices=d.invoices||[];S.settings=withDefaults(d.settings||{})}}catch(e){toast('Données illisibles : restaure une sauvegarde')}}
+function loadAll(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){S.clients=d.clients||[];S.posts=d.posts||[];S.invoices=d.invoices||[];S.files=Array.isArray(d.files)?d.files:[];S.settings=withDefaults(d.settings||{})}}catch(e){toast('Données illisibles : restaure une sauvegarde')}}
 const getKey=()=>{try{return localStorage.getItem(AIKEY)||''}catch(e){return ''}};
 
 // ---------- IA (Claude, avec ta clé API) ----------
@@ -438,12 +464,13 @@ const docLogo=()=>`<div>${logoData?`<img class="logo" src="${logoData}" alt="${e
 const docFoot=()=>{const s=S.settings;return `<div class="foot"><span>${esc(s.biz)}${s.tagline?' · '+esc(s.tagline):''}</span><span>${esc(s.website)} ${esc(s.phone)} ${esc(s.email)}</span></div>`};
 
 // ---------- routage ----------
-const VIEWS={apercu:vApercu,plan:vPlan,clients:vClients,factures:vFactures,reglages:vReglages};
+const VIEWS={apercu:vApercu,plan:vPlan,clients:vClients,factures:vFactures,fichiers:vFichiers,reglages:vReglages};
 function route(){
   const h=location.hash.slice(1);const v=VIEWS[h]?h:'apercu';
   if(typeof hideTip==='function')hideTip();
   document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
   $('#view').innerHTML=VIEWS[v]();
+  if(v==='fichiers')loadThumbs();
 }
 addEventListener('hashchange',route);
 
@@ -648,6 +675,101 @@ async function openAccess(c){
   <p class="note">Ce lien montre la situation d’aujourd’hui (${fdate(today())}). Après tes mises à jour, renvoie un nouveau lien. Toute personne qui a ce lien peut voir la page : envoie-le seulement à ton client.</p>`);
 }
 
+// ---------- Fichiers (gardés sur le téléphone, dans le stockage interne IndexedDB) ----------
+let fFiles='',pendingFiles=[],fileCur={},backupBlob=null;
+const FMAX=50*1024*1024,BACKUP_MAX=60*1024*1024;
+let fdbP=null;
+function fdb(){return fdbP??=new Promise((ok,ko)=>{const r=indexedDB.open('intaj-files',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('blobs');d.createObjectStore('thumbs')};r.onsuccess=()=>ok(r.result);r.onerror=()=>{fdbP=null;ko(r.error)}})}
+async function idb(store,mode,fn){const d=await fdb();return new Promise((ok,ko)=>{const tx=d.transaction(store,mode);const req=fn(tx.objectStore(store));tx.oncomplete=()=>ok(req.result);tx.onerror=tx.onabort=()=>ko(tx.error)})}
+const putBlob=(id,v)=>idb('blobs','readwrite',st=>st.put(v,id));
+const getBlob=id=>idb('blobs','readonly',st=>st.get(id));
+const putThumb=(id,v)=>idb('thumbs','readwrite',st=>st.put(v,id));
+const getThumb=id=>idb('thumbs','readonly',st=>st.get(id));
+const delBlob=id=>Promise.all([idb('blobs','readwrite',st=>st.delete(id)),idb('thumbs','readwrite',st=>st.delete(id))]);
+const fmtSize=n=>n<1024?`${n} o`:n<1048576?`${Math.round(n/1024)} Ko`:`${(n/1048576).toLocaleString('fr-FR',{maximumFractionDigits:1})} Mo`;
+const fext=f=>{const m=/\.([a-z0-9]{1,5})$/i.exec(f.name||'');return m?m[1].toUpperCase():(f.type||'').split('/')[1]?.slice(0,4).toUpperCase()||'FICHIER'};
+const isImg=t=>/^image\/(png|jpe?g|webp|gif|heic|heif|avif)$/i.test(t||'');
+const isVid=t=>/^video\//i.test(t||'');
+// les types qui pourraient s'exécuter dans le navigateur sont enregistrés comme fichiers simples
+const safeType=t=>/html|svg|xml|javascript|ecmascript/i.test(t||'')?'application/octet-stream':(t||'application/octet-stream');
+async function makeThumb(file){
+  if(!isImg(file.type))return '';
+  const u=URL.createObjectURL(file);
+  try{const img=new Image();await new Promise((ok,ko)=>{img.onload=ok;img.onerror=ko;img.src=u});
+    const k=Math.min(1,360/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.78)}
+  catch(e){return ''}finally{URL.revokeObjectURL(u)}
+}
+const fileIcon=f=>`<span class="ext">${esc(fext(f))}</span>`;
+function vFichiers(){
+  if(fFiles&&fFiles!=='_'&&!client(fFiles))fFiles='';
+  const list=S.files.filter(f=>!fFiles||(fFiles==='_'?!f.clientId||!client(f.clientId):f.clientId===fFiles)).sort((a,b)=>String(b.added).localeCompare(String(a.added)));
+  const total=S.files.reduce((t,f)=>t+(+f.size||0),0);
+  const who=f=>f.clientId&&client(f.clientId)?esc(cname(f.clientId)):'Agence';
+  return `<div class="bar"><h1>Fichiers</h1><label class="btn pri"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter des fichiers<input type="file" id="fileAdd" multiple hidden></label></div>
+  <div class="filters"><select id="fFiles" aria-label="Filtrer par client"><option value="">Tous les fichiers (${S.files.length})</option><option value="_" ${fFiles==='_'?'selected':''}>Agence (sans client)</option>${S.clients.map(c=>`<option value="${c.id}" ${c.id===fFiles?'selected':''}>${esc(c.name)} (${S.files.filter(f=>f.clientId===c.id).length})</option>`).join('')}</select>${total?`<span class="note">${fmtSize(total)} sur ce téléphone</span>`:''}</div>
+  ${list.length?`<div class="fgrid">${list.map(f=>`<button class="fcard" data-act="openFile" data-id="${f.id}"><span class="th">${isImg(f.type)?`<img data-thumb="${f.id}" alt="">`:''}${fileIcon(f)}</span><span class="fn">${esc(f.name)}</span><span class="fm">${who(f)} · ${fmtSize(+f.size||0)}</span></button>`).join('')}</div>`
+  :`<div class="empty"><h2>${S.files.length?'Aucun fichier ici':'Ta place pour tes fichiers'}</h2><p>Ajoute tes contrats, briefs, chartes graphiques, logos, photos et visuels. Range chaque fichier dans la fiche d’un client ou dans « Agence ».</p></div>`}
+  <p class="note" style="margin-top:18px">Tes fichiers restent sur ce téléphone, comme le reste de tes données, et sont inclus dans la sauvegarde (Réglages). ${fmtSize(FMAX)} maximum par fichier.</p>`;
+}
+async function loadThumbs(){
+  for(const img of document.querySelectorAll('img[data-thumb]')){
+    try{const t=await getThumb(img.dataset.thumb);if(t){img.src=t;img.closest('.th')?.classList.add('has')}}catch(e){}
+  }
+}
+function filesForm(files){
+  pendingFiles=files;
+  const big=files.filter(f=>f.size>FMAX);
+  const def=fFiles&&fFiles!=='_'?fFiles:'';
+  openModal(mh(`Ajouter ${files.length} fichier${files.length>1?'s':''}`)+`<form id="addFilesForm">
+  <ul class="flist">${files.map(f=>`<li><span>${esc(f.name)}</span><small>${f.size>FMAX?'trop lourd':fmtSize(f.size)}</small></li>`).join('')}</ul>
+  ${big.length?`<p class="err">${big.length} fichier${big.length>1?'s dépassent':' dépasse'} ${fmtSize(FMAX)} et ne ser${big.length>1?'ont':'a'} pas ajouté${big.length>1?'s':''}.</p>`:''}
+  <div class="fg" style="margin-top:12px"><label>Ranger dans<select id="af_client"><option value="">Agence (sans client)</option>${S.clients.filter(c=>!c.archived||c.id===def).map(c=>`<option value="${c.id}" ${c.id===def?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label></div>
+  <label>Note (facultatif)<input id="af_note" placeholder="Ex. : contrat signé, charte 2026, visuels de janvier…"></label>
+  <p id="afMsg" class="note" style="margin:10px 0 0"></p>
+  <div class="actions"><span class="sp"></span><button type="button" class="ghost" data-act="close">Annuler</button><button type="button" class="pri" data-act="saveFiles">Enregistrer</button></div></form>`);
+}
+async function saveFiles(btn){
+  const files=pendingFiles.filter(f=>f.size<=FMAX);if(!files.length){closeModal();return}
+  const clientId=$('#af_client').value,note=$('#af_note').value.trim(),msg=$('#afMsg');
+  btn.disabled=true;let n=0;
+  for(const f of files){
+    msg.textContent=`Enregistrement ${n+1} / ${files.length}…`;
+    const id=uidGen();
+    try{await putBlob(id,{buf:await f.arrayBuffer(),type:f.type||''});const th=await makeThumb(f);if(th)await putThumb(id,th);
+      S.files.push({id,name:f.name||'fichier',type:f.type||'',size:f.size,clientId,note,added:new Date().toISOString()});n++}
+    catch(e){await delBlob(id).catch(()=>{});msg.textContent=/quota/i.test(e?.name||'')?'Plus assez de place sur le téléphone pour ce fichier.':'Un fichier n’a pas pu être enregistré.';break}
+  }
+  persist();
+  if(n){if(clientId)fFiles=clientId;closeModal();if(location.hash!=='#fichiers')location.hash='#fichiers';toast(`${n} fichier${n>1?'s':''} ajouté${n>1?'s':''}`)}
+  else btn.disabled=false;
+}
+async function openFile(id){
+  const m=S.files.find(f=>f.id===id);if(!m)return;
+  fileCur={meta:m};
+  openModal(mh(esc(m.name))+`<div class="fprev" id="fprev">${fileIcon(m)}</div>
+  <p class="note" style="margin:8px 0 14px">${esc(fext(m))} · ${fmtSize(+m.size||0)} · ajouté le ${fdate(String(m.added).slice(0,10))}</p>
+  <form id="flForm" data-id="${m.id}"><div class="fg"><label>Nom<input id="fl_name" value="${esc(m.name)}"></label><label>Rangé dans<select id="fl_client"><option value="">Agence (sans client)</option>${S.clients.map(c=>`<option value="${c.id}" ${c.id===m.clientId?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label></div>
+  <label>Note<input id="fl_note" value="${esc(m.note||'')}"></label>
+  <div class="actions"><button type="button" class="ghost" data-act="delFile" data-id="${m.id}">Supprimer</button><span class="sp"></span><button type="button" class="ghost" data-act="shareFile" id="shareBtn" disabled>Partager / enregistrer</button><button class="pri" type="submit">Enregistrer</button></div></form>`);
+  try{const r=await getBlob(id);if(!r||fileCur.meta!==m)throw 0;
+    const blob=new Blob([r.buf],{type:safeType(r.type||m.type)});fileCur.blob=blob;
+    if(isImg(m.type)||isVid(m.type)){const url=URL.createObjectURL(new Blob([r.buf],{type:r.type||m.type}));fileCur.url=url;
+      $('#fprev').innerHTML=isImg(m.type)?`<img src="${url}" alt="">`:`<video src="${url}" controls playsinline></video>`;$('#fprev').classList.add('media')}
+    const sb=$('#shareBtn');if(sb)sb.disabled=false;
+  }catch(e){if(fileCur.meta===m){$('#fprev').insertAdjacentHTML('beforeend','<p class="err">Fichier introuvable sur ce téléphone.</p>')}}
+}
+async function buildBackup(){
+  const filesSize=S.files.reduce((t,f)=>t+(+f.size||0),0),withFiles=filesSize<=BACKUP_MAX;
+  const files=[];
+  for(const f of S.files){const o={...f};
+    if(withFiles){try{const r=await getBlob(f.id);if(r){o.data=await new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=ko;fr.readAsDataURL(new Blob([r.buf],{type:'application/octet-stream'}))});const t=await getThumb(f.id);if(t)o.thumb=t}}catch(e){}}
+    files.push(o)}
+  const blob=new Blob([JSON.stringify({v:1,date:new Date().toISOString(),clients:S.clients,posts:S.posts,invoices:S.invoices,files,settings:S.settings})],{type:'application/json'});
+  blob.withFiles=withFiles;blob.filesSize=filesSize;return blob;
+}
+
 // ---------- Réglages ----------
 function vReglages(){
   const s=S.settings;const f=(k,l,t='text')=>`<label>${l}<input id="set_${k}" type="${t}" value="${esc(s[k])}"></label>`;
@@ -677,7 +799,7 @@ function vReglages(){
 
 // ---------- modales ----------
 function openModal(html){$('#modal').innerHTML=html;$('#ov').classList.add('open');setTimeout(()=>$('#modal').querySelector('input,select,textarea,button')?.focus(),30)}
-function closeModal(){$('#ov').classList.remove('open');$('#modal').innerHTML='';route()}
+function closeModal(){$('#ov').classList.remove('open');$('#modal').innerHTML='';if(fileCur.url)URL.revokeObjectURL(fileCur.url);fileCur={};pendingFiles=[];route()}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeModal()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('open'))closeModal()});
 const mh=t=>`<div class="mh"><h2>${t}</h2><button class="ghost" data-act="close" aria-label="Fermer">✕</button></div>`;
@@ -696,6 +818,7 @@ function clientForm(c){
   <label style="margin-top:12px">Couleur</label><div class="swatches">${COLORS.map(x=>`<button type="button" data-act="swatch" data-c="${x}" aria-label="Couleur ${x}" aria-pressed="${x===c.color}" style="background:${x}"></button>`).join('')}</div>
   <input type="hidden" id="c_color" value="${esc(c.color)}">
   <label style="margin-top:12px">Notes (ton, cibles, à éviter…)<textarea id="c_notes">${esc(c.notes)}</textarea></label>
+  ${c.id?`<p class="note" style="margin:10px 0 0">${(()=>{const n=S.files.filter(f=>f.clientId===c.id).length;return n?`${n} fichier${n>1?'s':''} pour ce client.`:'Aucun fichier pour ce client.'})()} <button type="button" class="link" data-act="clientFiles" data-id="${c.id}">Voir ou ajouter des fichiers</button></p>`:''}
   <div class="actions">${c.id?`<button type="button" class="ghost" data-act="archiveClient" data-id="${c.id}">${c.archived?'Réactiver':'Archiver'}</button><button type="button" class="ghost" data-act="delClient" data-id="${c.id}">Supprimer</button>`:''}<span class="sp"></span><button type="button" class="ghost" data-act="close">Annuler</button><button class="pri" type="submit">Enregistrer</button></div></form>`);
 }
 
@@ -856,7 +979,7 @@ document.addEventListener('click',async e=>{
     case 'editClient':clientForm(client(id));break;
     case 'swatch':document.querySelectorAll('.swatches button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#c_color').value=b.dataset.c;break;
     case 'archiveClient':{const c=client(id);await save('clients',{...c,archived:!c.archived});closeModal();break}
-    case 'delClient':{const c=client(id);if(b.dataset.sure){for(const p of S.posts.filter(p=>p.clientId===id))await del('posts',p.id);await del('clients',id);closeModal();toast(`${c.name} supprimé`)}else{b.dataset.sure=1;b.textContent='Confirmer : supprimer le client et ses contenus';b.classList.add('pri')}break}
+    case 'delClient':{const c=client(id);if(b.dataset.sure){for(const f of S.files.filter(f=>f.clientId===id))f.clientId='';for(const p of S.posts.filter(p=>p.clientId===id))await del('posts',p.id);await del('clients',id);closeModal();toast(`${c.name} supprimé`)}else{b.dataset.sure=1;b.textContent='Confirmer : supprimer le client et ses contenus';b.classList.add('pri')}break}
     case 'newPost':postForm({date:b.dataset.date});break;
     case 'editPost':postForm(S.posts.find(p=>p.id===id));break;
     case 'delPost':if(b.dataset.sure){await del('posts',id);closeModal()}else{b.dataset.sure=1;b.textContent='Confirmer la suppression';b.classList.add('pri')}break;
@@ -875,7 +998,17 @@ document.addEventListener('click',async e=>{
     case 'report':{const c=client(id);await loadLogo();const m=location.hash==='#plan'||location.hash==='#apercu'||!location.hash?mkey(cur):mkey(new Date());const d=pd(m+'-01');showDoc(`Rapport ${c.name} – ${MOIS[d.getMonth()]}`,reportHTML(c,m),`Rapport-${c.name.replace(/[^\w-]+/g,'-')}-${m}.html`,reportText(c,m));break}
     case 'dl':{const d=showDoc.cur;const r=await saveFile(d.file,new Blob([d.html],{type:'text/html'}));if(r==='saved')toast('Fichier enregistré');break}
     case 'print':{const f=$('#modal iframe');try{f.contentWindow.focus();f.contentWindow.print()}catch(err){toast('Impression impossible : utilise « Partager le fichier »')}break}
-    case 'backup':{const data=JSON.stringify({v:1,date:new Date().toISOString(),clients:S.clients,posts:S.posts,invoices:S.invoices,settings:S.settings});const r=await saveFile(`intaj-sauvegarde-${today()}.json`,new Blob([data],{type:'application/json'}));if(r==='saved')toast('Sauvegarde enregistrée');break}
+    case 'backup':{
+      if(!S.files.length){const data=JSON.stringify({v:1,date:new Date().toISOString(),clients:S.clients,posts:S.posts,invoices:S.invoices,files:[],settings:S.settings});const r=await saveFile(`intaj-sauvegarde-${today()}.json`,new Blob([data],{type:'application/json'}));if(r==='saved')toast('Sauvegarde enregistrée');break}
+      b.disabled=true;b.textContent='Préparation…';
+      try{backupBlob=await buildBackup()}catch(err){toast('Sauvegarde impossible, réessaie');b.disabled=false;b.textContent='Sauvegarder mes données';break}
+      openModal(mh('Sauvegarde prête')+`<p style="margin:0">${backupBlob.withFiles?`Tes données et tes ${S.files.length} fichier${S.files.length>1?'s':''} sont dans la sauvegarde`:`Tes données sont dans la sauvegarde, <b>sans les fichiers</b> : ils sont trop lourds (${fmtSize(backupBlob.filesSize)}). Garde aussi une copie de tes fichiers dans Drive ou Fichiers`} (${fmtSize(backupBlob.size)}).</p><div class="actions"><button class="pri" data-act="backupSave">Enregistrer la sauvegarde</button><button class="ghost" data-act="close">Fermer</button></div>`);break}
+    case 'backupSave':{if(!backupBlob)break;const r=await saveFile(`intaj-sauvegarde-${today()}.json`,backupBlob);if(r==='saved'||r==='shared'){toast('Sauvegarde enregistrée');backupBlob=null;closeModal()}break}
+    case 'clientFiles':fFiles=id;closeModal();location.hash='#fichiers';break;
+    case 'openFile':openFile(id);break;
+    case 'shareFile':{if(!fileCur.blob)break;await saveFile(fileCur.meta.name,fileCur.blob);break}
+    case 'delFile':if(b.dataset.sure){await delBlob(id).catch(()=>{});await del('files',id);closeModal();toast('Fichier supprimé')}else{b.dataset.sure=1;b.textContent='Confirmer la suppression';b.classList.add('pri')}break;
+    case 'saveFiles':saveFiles(b);break;
     case 'saveKey':{const k=$('#apiKey').value.trim();if(/^•+$/.test(k)){toast('Clé déjà enregistrée');break}try{k?localStorage.setItem(AIKEY,k):localStorage.removeItem(AIKEY)}catch(err){}refreshAI();toast(k?'Clé enregistrée sur ce téléphone':'Clé supprimée');route();break}
     case 'testKey':{b.disabled=true;b.textContent='Test…';try{await callClaude('Réponds juste: OK');toast('L’IA fonctionne ✓')}catch(err){toast(aiErr(err))}b.disabled=false;b.textContent='Tester';break}
     case 'fyPrev':fYear--;route();break;
@@ -892,6 +1025,9 @@ document.addEventListener('change',async e=>{
   if(e.target.id==='restoreFile'&&e.target.files[0]){
     try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.clients))throw 0;
       if(!confirm(`Restaurer cette sauvegarde (${d.clients.length} clients, ${(d.invoices||[]).length} factures) ? Les données actuelles du téléphone seront remplacées.`)){e.target.value='';return}
+      if(Array.isArray(d.files)){const keep=[];for(const f of d.files){if(!f||!f.id)continue;const {data,...meta}=f;if(data){try{await putBlob(meta.id,{buf:await (await fetch(data)).arrayBuffer(),type:meta.type||''});if(meta.thumb){await putThumb(meta.id,meta.thumb)}keep.push(meta)}catch(err){}}else if(S.files.some(x=>x.id===meta.id))keep.push(meta)}
+        for(const f of S.files)if(!keep.some(k=>k.id===f.id))await delBlob(f.id).catch(()=>{});
+        S.files=keep.map(({thumb,...m})=>m)}
       S.clients=d.clients;S.posts=d.posts||[];S.invoices=d.invoices||[];S.settings=withDefaults(d.settings||{});persist();applyBrand();toast('Données restaurées');route()}
     catch(err){toast('Fichier de sauvegarde invalide')}
     return}
@@ -901,6 +1037,8 @@ document.addEventListener('change',async e=>{
     try{const r=await assets.upload(file);if(await saveSettings({...S.settings,logoId:r.id})){logoData='';toast('Logo enregistré')}}
     catch(err){m.textContent=err?.code==='unsupported_type'?String(err.message||'Format refusé'):'Envoi impossible, réessaie.'}
     return}
+  if(e.target.id==='fileAdd'&&e.target.files.length){filesForm([...e.target.files]);e.target.value='';return}
+  if(e.target.id==='fFiles'){fFiles=e.target.value;route()}
   if(e.target.id==='planClient'){planClient=e.target.value;route()}
   if(e.target.id==='fClient'){fClient=e.target.value;fStat='';route()}
   if(e.target.id==='i_client'||e.target.id==='i_date'){readInvoiceForm()}
@@ -927,6 +1065,11 @@ document.addEventListener('submit',async e=>{
     if(await save('invoices',inv)){
       if(isNew){const n=parseInt(String(inv.number).split('-').pop(),10);if(n>=(+S.settings.next||1))await saveSettings({...S.settings,next:n+1})}
       draft=null;closeModal();toast('Facture enregistrée')}
+  }
+  if(f.id==='flForm'){
+    const m=S.files.find(x=>x.id===f.dataset.id);if(!m)return;
+    const name=v('fl_name')||m.name;
+    if(await save('files',{...m,name,clientId:v('fl_client'),note:$('#fl_note').value.trim()})){closeModal();toast('Fichier enregistré')}
   }
   if(f.id==='setForm'){
     const s={...S.settings};Object.keys(DEFSET).forEach(k=>{const el=$('#set_'+k);if(el)s[k]=['tva','next'].includes(k)?+el.value||0:el.value.trim()});
