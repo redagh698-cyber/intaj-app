@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="320 405 1770 410" width="1770" height="410">
+<title>intaj.fr</title>
+<g fill="none" stroke="#f15a29" stroke-width="64" stroke-linecap="round" stroke-linejoin="round">
+<path d="M364 537V704"/>
+<path d="M484 704V545C484 485 515 452 567 452C620 452 651 485 651 545V704"/>
+<path d="M773 452H1015V692M761 704L985 480"/>
+<path d="M1115 704V545C1115 485 1146 452 1198 452C1251 452 1282 485 1282 545V704M1115 622H1282"/>
+<path d="M1407 452V692C1407 740 1372 773 1330 773"/>
+<path d="M1656 704V545C1656 485 1688 452 1740 452H1800M1656 590H1780"/>
+<path d="M1890 704V545C1890 485 1922 452 1974 452C2026 452 2058 488 2058 531C2058 574 2026 610 1974 610H1890M1990 610L2058 704"/>
+</g>
+<g fill="#f15a29"><circle cx="364" cy="451" r="34"/><circle cx="1528" cy="700" r="36"/></g>
+</svg>
