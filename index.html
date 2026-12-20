@@ -480,12 +480,12 @@ function importPlan(d){
     last=cc.id;
     for(const p of (Array.isArray(c.posts)?c.posts:[])){
       const date=okDate(p.date)?p.date:today(),title=str(p.title,300).trim();if(!title)continue;
-      const ex=S.posts.find(x=>x.clientId===cc.id&&x.title===title);if(ex){const cap=str(p.caption,5000);if(cap&&!String(ex.caption||'').trim()){ex.caption=cap;nu2++}else skip++;continue}
+      const ex=S.posts.find(x=>x.clientId===cc.id&&x.title===title);if(ex){const cap=str(p.caption,5000);let ch=false;if(cap&&!String(ex.caption||'').trim()){ex.caption=cap;ch=true}if(okDate(p.date)&&ex.status!=='publié'&&ex.date!==p.date){ex.date=p.date;ch=true}ch?nu2++:skip++;continue}
       S.posts.push({id:uidGen(),clientId:cc.id,date,type:TYPES.includes(p.type)?p.type:'Post',title,caption:str(p.caption,5000),platform:str(p.platform,40)||'Instagram',status:PSTAT.includes(p.status)?p.status:'idée'});np++}
   }
   if(!nc&&!nu){toast('Aucun client dans ce fichier');return}
   persist();if(last)planClient=last;
-  toast(`${nc?nc+' client'+(nc>1?'s':'')+' ajouté'+(nc>1?'s':''):'Client mis à jour'}, ${np} contenu${np>1?'s':''} ajouté${np>1?'s':''}${nu2?`, ${nu2} complété${nu2>1?'s':''}`:''}${skip?`, ${skip} déjà présent${skip>1?'s':''}`:''}`);
+  toast(`${nc?nc+' client'+(nc>1?'s':'')+' ajouté'+(nc>1?'s':''):'Client mis à jour'}, ${np} contenu${np>1?'s':''} ajouté${np>1?'s':''}${nu2?`, ${nu2} mis à jour`:''}${skip?`, ${skip} déjà présent${skip>1?'s':''}`:''}`);
   if(location.hash!=='#plan')location.hash='#plan';else route();
 }
 async function saveSettings(s){S.settings=withDefaults(s);const ok=persist();applyBrand();refreshAI();queueMicrotask(refresh);return ok}
