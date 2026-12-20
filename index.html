@@ -470,7 +470,7 @@ async function del(n,id){S[n]=S[n].filter(x=>x.id!==id);persist();queueMicrotask
 function importPlan(d){
   const str=(x,n)=>String(x??'').slice(0,n);
   const okDate=x=>/^\d{4}-\d{2}-\d{2}$/.test(x);
-  const cl=Array.isArray(d.clients)?d.clients:[];let last='',nc=0,nu=0,np=0,skip=0;
+  const cl=Array.isArray(d.clients)?d.clients:[];let last='',nc=0,nu=0,nu2=0,np=0,skip=0;
   for(const c of cl){
     const name=str(c.name,120).trim();if(!name)continue;
     let cc=S.clients.find(x=>!x.archived&&x.name.trim().toLowerCase()===name.toLowerCase());
@@ -480,12 +480,12 @@ function importPlan(d){
     last=cc.id;
     for(const p of (Array.isArray(c.posts)?c.posts:[])){
       const date=okDate(p.date)?p.date:today(),title=str(p.title,300).trim();if(!title)continue;
-      if(S.posts.some(x=>x.clientId===cc.id&&x.title===title)){skip++;continue}
+      const ex=S.posts.find(x=>x.clientId===cc.id&&x.title===title);if(ex){const cap=str(p.caption,5000);if(cap&&!String(ex.caption||'').trim()){ex.caption=cap;nu2++}else skip++;continue}
       S.posts.push({id:uidGen(),clientId:cc.id,date,type:TYPES.includes(p.type)?p.type:'Post',title,caption:str(p.caption,5000),platform:str(p.platform,40)||'Instagram',status:PSTAT.includes(p.status)?p.status:'idée'});np++}
   }
   if(!nc&&!nu){toast('Aucun client dans ce fichier');return}
   persist();if(last)planClient=last;
-  toast(`${nc?nc+' client'+(nc>1?'s':'')+' ajouté'+(nc>1?'s':''):'Client mis à jour'}, ${np} contenu${np>1?'s':''} ajouté${np>1?'s':''}${skip?`, ${skip} déjà présent${skip>1?'s':''}`:''}`);
+  toast(`${nc?nc+' client'+(nc>1?'s':'')+' ajouté'+(nc>1?'s':''):'Client mis à jour'}, ${np} contenu${np>1?'s':''} ajouté${np>1?'s':''}${nu2?`, ${nu2} complété${nu2>1?'s':''}`:''}${skip?`, ${skip} déjà présent${skip>1?'s':''}`:''}`);
   if(location.hash!=='#plan')location.hash='#plan';else route();
 }
 async function saveSettings(s){S.settings=withDefaults(s);const ok=persist();applyBrand();refreshAI();queueMicrotask(refresh);return ok}
