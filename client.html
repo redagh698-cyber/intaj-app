@@ -123,7 +123,15 @@ async function unpack(h){
 const h=location.hash.slice(1);
 if(!h)return fail('Lien incomplet','Ce lien ne contient pas votre espace. Demandez un nouveau lien à votre agence.');
 let D;
-try{D=await unpack(h)}catch(e){return fail('Lien illisible',typeof DecompressionStream!=='function'?'Votre navigateur est trop ancien pour ouvrir ce lien : mettez-le à jour, ou demandez votre suivi en PDF à votre agence.':'Ce lien semble coupé ou abîmé. Demandez un nouveau lien à votre agence.')}
+if(h.startsWith('s=')){
+  const SB_URL='https://rxtwymdwxaqfoixxucqp.supabase.co',SB_KEY='sb_publishable_c6zbKnAmStTjdgFA7d0uaw_fRUnMAeO';
+  let row;
+  try{const r=await fetch(SB_URL+'/rest/v1/rpc/get_client_space',{method:'POST',headers:{apikey:SB_KEY,'content-type':'application/json'},body:JSON.stringify({p_token:h.slice(2)})});if(!r.ok)throw 0;const tx=await r.text();row=tx?JSON.parse(tx):null}
+  catch(e){return fail('Connexion impossible','Vérifiez votre connexion internet, puis rouvrez ce lien.')}
+  if(!row||!row.data)return fail('Lien désactivé','Ce lien n’est plus actif. Demandez un nouveau lien à votre agence.');
+  D=row.data;D.g=String(row.updated_at||'').slice(0,10);
+  const t0=Date.now();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-t0>30000)location.reload()});
+}else try{D=await unpack(h)}catch(e){return fail('Lien illisible',typeof DecompressionStream!=='function'?'Votre navigateur est trop ancien pour ouvrir ce lien : mettez-le à jour, ou demandez votre suivi en PDF à votre agence.':'Ce lien semble coupé ou abîmé. Demandez un nouveau lien à votre agence.')}
 if(!D||typeof D!=='object'||!D.c)return fail('Lien illisible','Demandez un nouveau lien à votre agence.');
 
 const arr=x=>Array.isArray(x)?x:[];

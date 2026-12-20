@@ -392,7 +392,78 @@ function overdue(inv){return inv.status==='envoyée'&&inv.due&&inv.due<today()}
 
 // ---------- stockage local (sur le téléphone) ----------
 const KEY='intaj-v1',AIKEY='intaj-api-key';
-function persist(){try{localStorage.setItem(KEY,JSON.stringify({v:1,clients:S.clients,posts:S.posts,invoices:S.invoices,files:S.files,settings:S.settings}));return true}catch(e){toast('Mémoire du téléphone pleine : fais une sauvegarde puis supprime d’anciens éléments');return false}}
+// ---------- compte en ligne (Supabase) : synchronisation + espaces clients ----------
+const SB_URL='https://rxtwymdwxaqfoixxucqp.supabase.co',SB_KEY='sb_publishable_c6zbKnAmStTjdgFA7d0uaw_fRUnMAeO';
+const SESS='intaj-session',SYNC='intaj-sync';
+let sess=null;try{sess=JSON.parse(localStorage.getItem(SESS)||'null')}catch(e){}
+let syncState={synced:'',dirty:false,localAt:'',drop:[],last:''};try{syncState={...syncState,...JSON.parse(localStorage.getItem(SYNC)||'{}')}}catch(e){}
+let applyingRemote=false,pushT=null,syncing=false,syncErr='';
+const saveSync=()=>{try{localStorage.setItem(SYNC,JSON.stringify(syncState))}catch(e){}};
+const setSess=x=>{sess=x;try{x?localStorage.setItem(SESS,JSON.stringify(x)):localStorage.removeItem(SESS)}catch(e){}};
+async function sbAuth(path,body){
+  let r;try{r=await fetch(SB_URL+'/auth/v1/'+path,{method:'POST',headers:{apikey:SB_KEY,'content-type':'application/json'},body:JSON.stringify(body)})}catch(e){throw {code:'offline'}}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw {status:r.status,msg:j.error_description||j.msg||j.message||'',code:j.error_code||j.error||''};return j;
+}
+const keepSess=j=>setSess({at:j.access_token,rt:j.refresh_token,exp:Date.now()+((+j.expires_in||3600)-60)*1000,uid:j.user?.id||sess?.uid,email:j.user?.email||sess?.email});
+async function sbToken(){
+  if(!sess)throw {code:'no_sess'};
+  if(Date.now()>sess.exp){try{keepSess(await sbAuth('token?grant_type=refresh_token',{refresh_token:sess.rt}))}catch(e){if(e.status&&e.status<500){setSess(null);syncErr='Session expirée : reconnecte-toi dans Réglages.';queueMicrotask(refresh)}throw e}}
+  return sess.at;
+}
+async function sb(path,{method='GET',body,prefer}={}){
+  const t=await sbToken();const h={apikey:SB_KEY,authorization:'Bearer '+t,'content-type':'application/json'};if(prefer)h.prefer=prefer;
+  let r;try{r=await fetch(SB_URL+'/rest/v1/'+path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body)})}catch(e){throw {code:'offline'}}
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw {status:r.status,msg:j.message||'',code:j.code||''}}
+  const txt=await r.text();return txt?JSON.parse(txt):null;
+}
+const wsData=()=>({v:1,clients:S.clients,posts:S.posts,invoices:S.invoices,settings:S.settings});
+function applyRemote(row){
+  const d=row.data||{};applyingRemote=true;
+  S.clients=d.clients||[];S.posts=d.posts||[];S.invoices=d.invoices||[];S.settings=withDefaults(d.settings||{});
+  persist();applyingRemote=false;
+  syncState={...syncState,synced:row.updated_at,dirty:false};saveSync();applyBrand();refreshAI();
+}
+async function pushWs(){
+  const now=new Date().toISOString();
+  const r=await sb('workspaces?on_conflict=owner',{method:'POST',body:{owner:sess.uid,data:wsData(),updated_at:now},prefer:'resolution=merge-duplicates,return=representation'});
+  syncState={...syncState,synced:r?.[0]?.updated_at||now,dirty:false};saveSync();
+}
+async function pushSpaces(){
+  if(syncState.drop?.length){await sb('client_spaces?token=in.('+syncState.drop.map(encodeURIComponent).join(',')+')',{method:'DELETE'});syncState.drop=[];saveSync()}
+  const rows=S.clients.filter(c=>c.shareToken).map(c=>({token:c.shareToken,owner:sess.uid,data:clientData(c),updated_at:new Date().toISOString()}));
+  if(rows.length)await sb('client_spaces?on_conflict=token',{method:'POST',body:rows,prefer:'resolution=merge-duplicates,return=minimal'});
+}
+const sbErr=e=>e?.code==='offline'?'Pas de connexion internet.':e?.code==='PGRST205'||e?.code==='42P01'?'Les tables ne sont pas encore créées dans Supabase (texte SQL à lancer).':e?.status===401||e?.status===403?'Accès refusé : reconnecte-toi.':'La synchronisation a échoué, réessaie.';
+// demande le choix quand ce téléphone et le compte en ligne ont chacun des données (première connexion)
+let pendingRemote=null;
+async function syncNow(opts={}){
+  if(!sess||syncing)return false;
+  if(!navigator.onLine){syncErr='Hors ligne : la synchronisation reprendra au retour du réseau.';return false}
+  syncing=true;clearTimeout(pushT);
+  try{
+    const rows=await sb('workspaces?select=data,updated_at');const remote=rows?.[0];
+    const remoteHas=!!remote?.data?.clients?.length,localHas=S.clients.length>0;
+    if(!syncState.synced&&remote&&remoteHas&&localHas&&!opts.force){pendingRemote=remote;syncing=false;askMerge();return false}
+    if(opts.force==='remote'&&remote)applyRemote(remote);
+    else if(opts.force==='local')await pushWs();
+    else if(remote&&remote.updated_at!==syncState.synced){
+      if(!syncState.dirty||!localHas||new Date(remote.updated_at)>new Date(syncState.localAt||0))applyRemote(remote);else await pushWs();
+    }else if(!remote||syncState.dirty)await pushWs();
+    await pushSpaces();
+    syncErr='';syncState.last=new Date().toISOString();saveSync();
+    return true;
+  }catch(e){syncErr=sbErr(e);return false}
+  finally{syncing=false;queueMicrotask(refresh)}
+}
+function schedulePush(){clearTimeout(pushT);pushT=setTimeout(()=>syncNow(),1500)}
+function askMerge(){
+  const r=pendingRemote?.data||{};
+  openModal(mh('Quelles données garder ?')+`<p style="margin:0">Ton compte en ligne a déjà des données (${(r.clients||[]).length} clients, ${(r.invoices||[]).length} factures), et ce téléphone aussi (${S.clients.length} clients, ${S.invoices.length} factures).</p>
+  <div class="actions" style="flex-direction:column;align-items:stretch"><button class="pri" data-act="useLocal">Garder celles de ce téléphone et les mettre en ligne</button><button class="ghost" data-act="useRemote">Récupérer celles en ligne (remplace ce téléphone)</button></div>
+  <p class="note">Conseil : fais d’abord une sauvegarde dans Réglages si tu n’es pas sûre.</p>`);
+}
+const newToken=()=>b64u(crypto.getRandomValues(new Uint8Array(24)));
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({v:1,clients:S.clients,posts:S.posts,invoices:S.invoices,files:S.files,settings:S.settings}));if(sess&&!applyingRemote){syncState.dirty=true;syncState.localAt=new Date().toISOString();saveSync();schedulePush()}return true}catch(e){toast('Mémoire du téléphone pleine : fais une sauvegarde puis supprime d’anciens éléments');return false}}
 const refresh=()=>{if(!isEditing())route()};
 async function save(n,obj){const i=S[n].findIndex(x=>x.id===obj.id);const o=structuredClone(obj);if(i<0)S[n].push(o);else S[n][i]=o;const ok=persist();queueMicrotask(refresh);return ok}
 async function del(n,id){S[n]=S[n].filter(x=>x.id!==id);persist();queueMicrotask(refresh)}
@@ -432,6 +503,9 @@ function boot(){
   loadAll();applyBrand();refreshAI();route();
   try{navigator.storage?.persist?.()}catch(e){}
   if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if(sess)syncNow();
+  addEventListener('online',()=>{if(sess)syncNow()});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&sess&&!isEditing())syncNow()});
 }
 const isEditing=()=>$('#ov').classList.contains('open')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&$('#view').contains(document.activeElement));
 
@@ -663,16 +737,21 @@ function clientData(c){
 async function openAccess(c){
   if(!c)return;
   const now=new Date(),nx=new Date(now.getFullYear(),now.getMonth()+1,1);
-  const link=new URL('client.html',location.href).href.split('#')[0]+'#'+await packData(clientData(c));
+  const live=!!sess;let synced=true;
+  if(live&&!c.shareToken){c.shareToken=newToken();persist()}
+  if(live)synced=await syncNow();
+  if(live&&!client(c.id)?.shareToken)return;
+  const link=new URL('client.html',location.href).href.split('#')[0]+'#'+(live?'s='+c.shareToken:await packData(clientData(c)));
   const msg=`Bonjour ${c.contact||c.name}, voici votre espace de suivi ${S.settings.biz||'Intaj'} : prestations du mois, planning et factures.\n${link}`;
   const ph=String(c.phone||'').replace(/\D/g,'').replace(/^00/,'').replace(/^0(?=\d{9}$)/,'212');
-  openAccess.cur={link,msg,name:c.name};
+  openAccess.cur={link,msg,name:c.name,id:c.id};
   openModal(mh('Accès client')+`<p style="margin:0">Lien privé pour <b>${esc(c.name)}</b>. En l’ouvrant, ton client voit uniquement :</p>
   <ul class="incl"><li>ses prestations de ${MOIS[now.getMonth()]} et ce qu’il lui reste</li><li>son planning de ${MOIS[now.getMonth()]} et ${MOIS[nx.getMonth()]}</li><li>ses factures et ce qu’il reste à payer</li></ul>
   <p class="note" style="margin:0">Il ne voit rien d’autre : ni tes autres clients, ni tes idées, ni tes brouillons, ni tes réglages.</p>
   <input id="accLink" readonly value="${esc(link)}" aria-label="Lien client">
   <div class="actions"><a class="btn pri" href="https://wa.me/${ph}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Envoyer par WhatsApp</a>${navigator.share?'<button class="ghost" data-act="shareLink">Partager…</button>':''}<button class="ghost" data-act="copyLink">Copier le lien</button><a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Voir comme le client</a></div>
-  <p class="note">Ce lien montre la situation d’aujourd’hui (${fdate(today())}). Après tes mises à jour, renvoie un nouveau lien. Toute personne qui a ce lien peut voir la page : envoie-le seulement à ton client.</p>`);
+  ${live?`<p class="note"><b>Ce lien se met à jour tout seul</b> à chaque changement dans ton app : envoie-le une seule fois.${synced?'':` <span class="err">${esc(syncErr||'Pas encore en ligne')} : la page du client sera prête dès la prochaine synchronisation.</span>`} Toute personne qui a ce lien peut voir la page : envoie-le seulement à ton client. <button class="link" data-act="newLink" data-id="${c.id}">Changer de lien</button> (l’ancien ne marchera plus).</p>`
+  :`<p class="note">Ce lien montre la situation d’aujourd’hui (${fdate(today())}) : après tes mises à jour, renvoie un nouveau lien. Pour un lien qui se met à jour tout seul, connecte ton compte en ligne dans Réglages. Toute personne qui a ce lien peut voir la page : envoie-le seulement à ton client.</p>`}`);
 }
 
 // ---------- Fichiers (gardés sur le téléphone, dans le stockage interne IndexedDB) ----------
@@ -792,6 +871,13 @@ function vReglages(){
   <div class="card"><p class="note" style="margin-top:0">L’IA (factures, idées de contenus, légendes) utilise ta propre clé API Claude. Crée-la sur <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> → API Keys, ajoute un peu de crédit, puis colle-la ici. Elle reste uniquement sur ce téléphone.</p>
   <div class="fg" style="margin:0"><label>Clé API Claude<input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-…" value="${getKey()?'••••••••••••':''}"></label></div>
   <div class="actions" style="margin-top:8px"><button class="pri" data-act="saveKey">Enregistrer la clé</button>${getKey()?'<button class="ghost" data-act="testKey">Tester</button>':''}<span class="note">${getKey()?'IA activée ✓':'IA désactivée'}</span></div></div>
+  <h2 style="margin:32px 0 8px">Compte en ligne</h2>
+  <div class="card">${sess?`<p style="margin:0"><b>Connectée</b> : ${esc(sess.email||'')}</p>
+  <p class="note" style="margin:4px 0 0">${syncErr?`<span class="err">${esc(syncErr)}</span>`:syncState.last?`Synchronisé le ${fdate(syncState.last.slice(0,10))} à ${new Date(syncState.last).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}.`:'Synchronisation en attente.'} Tes clients, contenus, factures et réglages sont enregistrés en ligne et les liens clients se mettent à jour tout seuls. Les fichiers restent sur ce téléphone.</p>
+  <div class="actions" style="margin-top:12px"><button class="pri" data-act="syncNow">Synchroniser maintenant</button><button class="ghost" data-act="logout">Se déconnecter</button></div>`
+  :`<p class="note" style="margin-top:0">Connecte ton compte pour enregistrer tes données en ligne, les retrouver sur un autre appareil, et donner à chaque client un lien qui se met à jour tout seul.</p>
+  <div class="fg" style="margin:0"><label>E-mail<input id="sbEmail" type="email" autocomplete="username" inputmode="email"></label><label>Mot de passe<input id="sbPass" type="password" autocomplete="current-password"></label></div>
+  <div class="actions" style="margin-top:8px"><button class="pri" data-act="login">Se connecter</button><span id="sbMsg" class="note"></span></div>`}</div>
   <h2 style="margin:32px 0 8px">Sauvegarde</h2>
   <div class="card"><p class="note" style="margin-top:0">Tes données sont enregistrées sur ce téléphone. Fais une sauvegarde régulièrement (dans Fichiers, Drive ou par WhatsApp à toi-même) : elle permet de tout récupérer si tu changes de téléphone.</p>
   <div class="actions" style="margin-top:4px"><button class="pri" data-act="backup">Sauvegarder mes données</button><label class="ghost" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:6px;font-weight:600;color:var(--ink);cursor:pointer">Restaurer une sauvegarde<input id="restoreFile" type="file" accept="application/json,.json" hidden></label></div></div>`;
@@ -979,7 +1065,7 @@ document.addEventListener('click',async e=>{
     case 'editClient':clientForm(client(id));break;
     case 'swatch':document.querySelectorAll('.swatches button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#c_color').value=b.dataset.c;break;
     case 'archiveClient':{const c=client(id);await save('clients',{...c,archived:!c.archived});closeModal();break}
-    case 'delClient':{const c=client(id);if(b.dataset.sure){for(const f of S.files.filter(f=>f.clientId===id))f.clientId='';for(const p of S.posts.filter(p=>p.clientId===id))await del('posts',p.id);await del('clients',id);closeModal();toast(`${c.name} supprimé`)}else{b.dataset.sure=1;b.textContent='Confirmer : supprimer le client et ses contenus';b.classList.add('pri')}break}
+    case 'delClient':{const c=client(id);if(b.dataset.sure){if(c.shareToken){syncState.drop=[...(syncState.drop||[]),c.shareToken];saveSync()}for(const f of S.files.filter(f=>f.clientId===id))f.clientId='';for(const p of S.posts.filter(p=>p.clientId===id))await del('posts',p.id);await del('clients',id);closeModal();toast(`${c.name} supprimé`)}else{b.dataset.sure=1;b.textContent='Confirmer : supprimer le client et ses contenus';b.classList.add('pri')}break}
     case 'newPost':postForm({date:b.dataset.date});break;
     case 'editPost':postForm(S.posts.find(p=>p.id===id));break;
     case 'delPost':if(b.dataset.sure){await del('posts',id);closeModal()}else{b.dataset.sure=1;b.textContent='Confirmer la suppression';b.classList.add('pri')}break;
@@ -1004,6 +1090,17 @@ document.addEventListener('click',async e=>{
       try{backupBlob=await buildBackup()}catch(err){toast('Sauvegarde impossible, réessaie');b.disabled=false;b.textContent='Sauvegarder mes données';break}
       openModal(mh('Sauvegarde prête')+`<p style="margin:0">${backupBlob.withFiles?`Tes données et tes ${S.files.length} fichier${S.files.length>1?'s':''} sont dans la sauvegarde`:`Tes données sont dans la sauvegarde, <b>sans les fichiers</b> : ils sont trop lourds (${fmtSize(backupBlob.filesSize)}). Garde aussi une copie de tes fichiers dans Drive ou Fichiers`} (${fmtSize(backupBlob.size)}).</p><div class="actions"><button class="pri" data-act="backupSave">Enregistrer la sauvegarde</button><button class="ghost" data-act="close">Fermer</button></div>`);break}
     case 'backupSave':{if(!backupBlob)break;const r=await saveFile(`intaj-sauvegarde-${today()}.json`,backupBlob);if(r==='saved'||r==='shared'){toast('Sauvegarde enregistrée');backupBlob=null;closeModal()}break}
+    case 'newLink':{const c=client(id);if(!c)break;if(b.dataset.sure){if(c.shareToken){syncState.drop=[...(syncState.drop||[]),c.shareToken];saveSync()}c.shareToken=newToken();persist();toast('Nouveau lien créé : l’ancien est désactivé');openAccess(c)}else{b.dataset.sure=1;b.textContent='Confirmer : changer le lien'}break}
+    case 'login':{const em=$('#sbEmail').value.trim(),pw=$('#sbPass').value;const m=$('#sbMsg');if(!em||!pw){m.textContent='Entre ton e-mail et ton mot de passe.';break}
+      b.disabled=true;m.textContent='Connexion…';
+      try{keepSess(await sbAuth('token?grant_type=password',{email:em,password:pw}));syncState={synced:'',dirty:S.clients.length>0,localAt:new Date().toISOString(),drop:[],last:''};saveSync();syncErr='';
+        await syncNow();toast('Compte connecté');route()}
+      catch(err){m.textContent=err.code==='offline'?'Pas de connexion internet.':err.code==='email_not_confirmed'?'E-mail pas encore confirmé : coche « Auto Confirm User » en créant le compte dans Supabase.':err.status===400?'E-mail ou mot de passe incorrect.':'Connexion impossible, réessaie.';b.disabled=false}
+      break}
+    case 'logout':{if(b.dataset.sure){setSess(null);syncState={synced:'',dirty:false,localAt:'',drop:[],last:''};saveSync();toast('Déconnectée : tes données restent sur ce téléphone');route()}else{b.dataset.sure=1;b.textContent='Confirmer la déconnexion'}break}
+    case 'syncNow':{b.disabled=true;b.textContent='Synchronisation…';const ok=await syncNow();toast(ok?'Tout est à jour ✓':(syncErr||'Synchronisation impossible'));route();break}
+    case 'useLocal':{closeModal();await syncNow({force:'local'});toast('Données de ce téléphone mises en ligne');route();break}
+    case 'useRemote':{closeModal();await syncNow({force:'remote'});toast('Données en ligne récupérées');route();break}
     case 'clientFiles':fFiles=id;closeModal();location.hash='#fichiers';break;
     case 'openFile':openFile(id);break;
     case 'shareFile':{if(!fileCur.blob)break;await saveFile(fileCur.meta.name,fileCur.blob);break}
