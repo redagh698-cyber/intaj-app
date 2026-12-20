@@ -467,6 +467,27 @@ function persist(){try{localStorage.setItem(KEY,JSON.stringify({v:1,clients:S.cl
 const refresh=()=>{if(!isEditing())route()};
 async function save(n,obj){const i=S[n].findIndex(x=>x.id===obj.id);const o=structuredClone(obj);if(i<0)S[n].push(o);else S[n][i]=o;const ok=persist();queueMicrotask(refresh);return ok}
 async function del(n,id){S[n]=S[n].filter(x=>x.id!==id);persist();queueMicrotask(refresh)}
+function importPlan(d){
+  const str=(x,n)=>String(x??'').slice(0,n);
+  const okDate=x=>/^\d{4}-\d{2}-\d{2}$/.test(x);
+  const cl=Array.isArray(d.clients)?d.clients:[];let last='',nc=0,nu=0,np=0,skip=0;
+  for(const c of cl){
+    const name=str(c.name,120).trim();if(!name)continue;
+    let cc=S.clients.find(x=>!x.archived&&x.name.trim().toLowerCase()===name.toLowerCase());
+    const quotas={};for(const [k,v] of Object.entries(c.quotas||{}))if(TYPES.includes(k)&&Number(v)>0)quotas[k]=Math.round(Number(v));
+    if(cc){if(c.price!=null)cc.price=Number(c.price)||0;if(c.pack)cc.pack=str(c.pack,120);if(Object.keys(quotas).length)cc.quotas=quotas;if(c.notes&&!cc.notes)cc.notes=str(c.notes,2000);nu++}
+    else{cc={id:uidGen(),name,contact:str(c.contact,120),phone:str(c.phone,40),email:str(c.email,120),ice:str(c.ice,40),address:str(c.address,200),pack:str(c.pack,120),price:Number(c.price)||0,color:COLORS[S.clients.length%COLORS.length],quotas,notes:str(c.notes,2000)};S.clients.push(cc);nc++}
+    last=cc.id;
+    for(const p of (Array.isArray(c.posts)?c.posts:[])){
+      const date=okDate(p.date)?p.date:today(),title=str(p.title,300).trim();if(!title)continue;
+      if(S.posts.some(x=>x.clientId===cc.id&&x.title===title)){skip++;continue}
+      S.posts.push({id:uidGen(),clientId:cc.id,date,type:TYPES.includes(p.type)?p.type:'Post',title,caption:str(p.caption,5000),platform:str(p.platform,40)||'Instagram',status:PSTAT.includes(p.status)?p.status:'idée'});np++}
+  }
+  if(!nc&&!nu){toast('Aucun client dans ce fichier');return}
+  persist();if(last)planClient=last;
+  toast(`${nc?nc+' client'+(nc>1?'s':'')+' ajouté'+(nc>1?'s':''):'Client mis à jour'}, ${np} contenu${np>1?'s':''} ajouté${np>1?'s':''}${skip?`, ${skip} déjà présent${skip>1?'s':''}`:''}`);
+  if(location.hash!=='#plan')location.hash='#plan';else route();
+}
 async function saveSettings(s){S.settings=withDefaults(s);const ok=persist();applyBrand();refreshAI();queueMicrotask(refresh);return ok}
 function loadAll(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){S.clients=d.clients||[];S.posts=d.posts||[];S.invoices=d.invoices||[];S.files=Array.isArray(d.files)?d.files:[];S.settings=withDefaults(d.settings||{})}}catch(e){toast('Données illisibles : restaure une sauvegarde')}}
 const getKey=()=>{try{return localStorage.getItem(AIKEY)||''}catch(e){return ''}};
@@ -880,7 +901,10 @@ function vReglages(){
   <div class="actions" style="margin-top:8px"><button class="pri" data-act="login">Se connecter</button><span id="sbMsg" class="note"></span></div>`}</div>
   <h2 style="margin:32px 0 8px">Sauvegarde</h2>
   <div class="card"><p class="note" style="margin-top:0">Tes données sont enregistrées sur ce téléphone. Fais une sauvegarde régulièrement (dans Fichiers, Drive ou par WhatsApp à toi-même) : elle permet de tout récupérer si tu changes de téléphone.</p>
-  <div class="actions" style="margin-top:4px"><button class="pri" data-act="backup">Sauvegarder mes données</button><label class="ghost" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:6px;font-weight:600;color:var(--ink);cursor:pointer">Restaurer une sauvegarde<input id="restoreFile" type="file" accept="application/json,.json" hidden></label></div></div>`;
+  <div class="actions" style="margin-top:4px"><button class="pri" data-act="backup">Sauvegarder mes données</button><label class="ghost" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:6px;font-weight:600;color:var(--ink);cursor:pointer">Restaurer une sauvegarde<input id="restoreFile" type="file" accept="application/json,.json" hidden></label></div></div>
+  <h2 style="margin:32px 0 8px">Importer un plan</h2>
+  <div class="card"><p class="note" style="margin-top:0">Ajoute un client et son plan éditorial depuis un fichier préparé (par exemple depuis Notion). Rien n’est effacé : le client est créé ou complété, et les contenus déjà présents ne sont pas ajoutés deux fois.</p>
+  <div class="actions" style="margin-top:4px"><label class="pri" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:6px;font-weight:600;cursor:pointer;background:var(--acc,#f15a29);color:#fff">Importer un plan<input id="importFile" type="file" accept="application/json,.json" hidden></label></div></div>`;
 }
 
 // ---------- modales ----------
@@ -1119,6 +1143,10 @@ document.addEventListener('click',async e=>{
   }
 });
 document.addEventListener('change',async e=>{
+  if((e.target.id==='importFile'||e.target.id==='restoreFile')&&e.target.files[0]){
+    let d;try{d=JSON.parse(await e.target.files[0].text())}catch(err){d=null}
+    if(d&&d.kind==='intaj-plan'){e.target.value='';importPlan(d);return}
+    if(e.target.id==='importFile'){e.target.value='';toast('Ce fichier n’est pas un plan à importer');return}}
   if(e.target.id==='restoreFile'&&e.target.files[0]){
     try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.clients))throw 0;
       if(!confirm(`Restaurer cette sauvegarde (${d.clients.length} clients, ${(d.invoices||[]).length} factures) ? Les données actuelles du téléphone seront remplacées.`)){e.target.value='';return}
